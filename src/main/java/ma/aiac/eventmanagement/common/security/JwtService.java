@@ -1,8 +1,7 @@
 package ma.aiac.eventmanagement.common.security;
-
+import java.nio.charset.StandardCharsets;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -66,15 +65,14 @@ public class JwtService {
     }
 
     private SecretKey buildSigningKey(String configuredSecret) {
-        byte[] keyBytes;
-        try {
-            keyBytes = Decoders.BASE64.decode(configuredSecret);
-            if (keyBytes.length < 32) {
-                keyBytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
-            }
-        } catch (IllegalArgumentException exception) {
-            keyBytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
+
+        if (keyBytes.length < 32) {
+            throw new IllegalArgumentException(
+                "JWT secret must contain at least 32 bytes"
+            );
         }
+
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

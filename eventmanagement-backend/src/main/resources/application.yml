@@ -88,6 +88,10 @@ management:
   info:
     env:
       enabled: true
+  health:
+    # Only check the mail server when real emails are sent (SMTP_ENABLED=true)
+    mail:
+      enabled: ${SMTP_ENABLED:false}
 
 info:
   app:

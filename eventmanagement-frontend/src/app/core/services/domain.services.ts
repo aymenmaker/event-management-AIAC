@@ -41,7 +41,9 @@ abstract class DomainService {
 }
 @Injectable({ providedIn: 'root' })
 export class AdminUserService extends DomainService {
-  list(parameters: PageParameters & { function?: UserFunctionFilter; enabled?: boolean } = {}): Observable<PageResponse<User>> {
+  list(
+    parameters: PageParameters & { function?: UserFunctionFilter; enabled?: boolean } = {},
+  ): Observable<PageResponse<User>> {
     let params = this.pageParams(parameters);
     if (parameters.function) params = params.set('function', parameters.function);
     if (parameters.enabled !== undefined) params = params.set('enabled', parameters.enabled);
@@ -66,7 +68,9 @@ export class RoomService extends DomainService {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  list(parameters: PageParameters & { type?: string; active?: boolean } = {}): Observable<PageResponse<Room>> {
+  list(
+    parameters: PageParameters & { type?: string; active?: boolean } = {},
+  ): Observable<PageResponse<Room>> {
     let params = this.pageParams(parameters);
     if (parameters.type) params = params.set('type', parameters.type);
     if (parameters.active !== undefined) params = params.set('active', parameters.active);
@@ -82,8 +86,9 @@ export class RoomService extends DomainService {
     return this.menuRoomsRequest;
   }
   compatible(type: string): Observable<Room[]> {
-    return this.list({ type, active: true, size: 100, sort: 'number,asc' })
-      .pipe(map(page => page.content));
+    return this.list({ type, active: true, size: 100, sort: 'number,asc' }).pipe(
+      map((page) => page.content),
+    );
   }
   get(id: number): Observable<Room> {
     return this.http.get<Room>(this.url(API_ROUTES.rooms.byId(id)));
@@ -94,18 +99,23 @@ export class RoomService extends DomainService {
     });
   }
   create(body: RoomUpsertRequest): Observable<Room> {
-    return this.http.post<Room>(this.url(API_ROUTES.rooms.root), body)
+    return this.http
+      .post<Room>(this.url(API_ROUTES.rooms.root), body)
       .pipe(tap(() => this.refreshMenuRooms()));
   }
   update(id: number, body: RoomUpsertRequest): Observable<Room> {
-    return this.http.put<Room>(this.url(API_ROUTES.rooms.byId(id)), body)
+    return this.http
+      .put<Room>(this.url(API_ROUTES.rooms.byId(id)), body)
       .pipe(tap(() => this.refreshMenuRooms()));
   }
   deactivate(id: number): Observable<void> {
-    return this.http.delete<void>(this.url(API_ROUTES.rooms.byId(id)))
+    return this.http
+      .delete<void>(this.url(API_ROUTES.rooms.byId(id)))
       .pipe(tap(() => this.refreshMenuRooms()));
   }
-  private refreshMenuRooms(): void { this.menuRefresh.next(); }
+  private refreshMenuRooms(): void {
+    this.menuRefresh.next();
+  }
 }
 @Injectable({ providedIn: 'root' })
 export class ReservationService extends DomainService {
@@ -113,13 +123,19 @@ export class ReservationService extends DomainService {
     return this.http.post<Reservation>(this.url(API_ROUTES.reservations.root), body);
   }
   mine(parameters: PageParameters = {}): Observable<PageResponse<Reservation>> {
-    return this.http.get<PageResponse<Reservation>>(this.url(API_ROUTES.reservations.mine), { params: this.pageParams(parameters) });
+    return this.http.get<PageResponse<Reservation>>(this.url(API_ROUTES.reservations.mine), {
+      params: this.pageParams(parameters),
+    });
   }
-  list(parameters: PageParameters & { status?: Reservation['status']; date?: string } = {}): Observable<PageResponse<Reservation>> {
+  list(
+    parameters: PageParameters & { status?: Reservation['status']; date?: string } = {},
+  ): Observable<PageResponse<Reservation>> {
     let params = this.pageParams(parameters);
     if (parameters.status) params = params.set('status', parameters.status);
     if (parameters.date) params = params.set('date', parameters.date);
-    return this.http.get<PageResponse<Reservation>>(this.url(API_ROUTES.reservations.root), { params });
+    return this.http.get<PageResponse<Reservation>>(this.url(API_ROUTES.reservations.root), {
+      params,
+    });
   }
   get(id: number): Observable<Reservation> {
     return this.http.get<Reservation>(this.url(API_ROUTES.reservations.byId(id)));
@@ -131,9 +147,13 @@ export class ReservationService extends DomainService {
 @Injectable({ providedIn: 'root' })
 export class EventService extends DomainService {
   list(parameters: PageParameters = {}): Observable<PageResponse<Event>> {
-    return this.http.get<PageResponse<Event>>(this.url(API_ROUTES.events.root), { params: this.pageParams(parameters) });
+    return this.http.get<PageResponse<Event>>(this.url(API_ROUTES.events.root), {
+      params: this.pageParams(parameters),
+    });
   }
-  history(parameters: PageParameters & { status?: string; mine?: boolean } = {}): Observable<PageResponse<Event>> {
+  history(
+    parameters: PageParameters & { status?: string; mine?: boolean } = {},
+  ): Observable<PageResponse<Event>> {
     let params = this.pageParams(parameters);
     if (parameters.status) params = params.set('status', parameters.status);
     if (parameters.mine) params = params.set('mine', true);
@@ -155,10 +175,14 @@ export class ParticipationService extends DomainService {
     return this.http.post<Participation>(this.url(API_ROUTES.participations.event(eventId)), {});
   }
   mine(parameters: PageParameters = {}): Observable<PageResponse<Participation>> {
-    return this.http.get<PageResponse<Participation>>(this.url(API_ROUTES.participations.mine), { params: this.pageParams(parameters) });
+    return this.http.get<PageResponse<Participation>>(this.url(API_ROUTES.participations.mine), {
+      params: this.pageParams(parameters),
+    });
   }
   list(parameters: PageParameters = {}): Observable<PageResponse<Participation>> {
-    return this.http.get<PageResponse<Participation>>(this.url(API_ROUTES.participations.root), { params: this.pageParams(parameters) });
+    return this.http.get<PageResponse<Participation>>(this.url(API_ROUTES.participations.root), {
+      params: this.pageParams(parameters),
+    });
   }
 }
 
@@ -167,7 +191,12 @@ export class DashboardService extends DomainService {
   summary(): Observable<DashboardSummary> {
     return this.http.get<DashboardSummary>(this.url(API_ROUTES.dashboard.summary));
   }
-  calendar(from: string, to: string, roomType?: string, roomId?: number): Observable<RoomCalendarItem[]> {
+  calendar(
+    from: string,
+    to: string,
+    roomType?: string,
+    roomId?: number,
+  ): Observable<RoomCalendarItem[]> {
     let params = new HttpParams().set('from', from).set('to', to);
     if (roomType) params = params.set('roomType', roomType);
     if (roomId) params = params.set('roomId', roomId);

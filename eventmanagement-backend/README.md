@@ -348,6 +348,19 @@ Avec Gmail, utiliser un **App Password** après activation de la vérification e
 
 Les messages sont encodés en UTF-8 et les connexions SMTP utilisent STARTTLS avec des délais maximum de cinq secondes. Les notifications sont envoyées uniquement après le commit de la transaction métier. Une panne SMTP est journalisée sans secret et ne remet pas en cause la réservation ou l'annulation déjà validée.
 
+## 13 bis. Exploitation et documentation de l’API
+
+| Point d’accès | Rôle |
+|---|---|
+| `GET /swagger-ui.html` | Documentation interactive (désactivable avec `API_DOCS_ENABLED=false`) |
+| `GET /v3/api-docs` | Schéma OpenAPI 3 |
+| `GET /actuator/health` (`/liveness`, `/readiness`) | Sondes de santé publiques |
+| `GET /actuator/info` | Version de l’application |
+
+Chaque requête reçoit un identifiant de corrélation `X-Request-Id` (réutilisé s’il est fourni par le client), ajouté aux logs et renvoyé dans la réponse.
+
+L’image Docker (`Dockerfile`) est construite en deux étapes, s’exécute avec un utilisateur non-root et découpe le JAR en couches pour optimiser le cache.
+
 ## 14. Tests automatisés
 
 La suite inclut des tests sur :

@@ -8,14 +8,14 @@ describe('application routes', () => {
   });
 
   it('uses full matching for the empty route', () => {
-    const empty = routes.find(route => route.path === '');
+    const empty = routes.find((route) => route.path === '');
     expect(empty?.pathMatch).toBe('full');
     expect(empty?.canActivate?.length).toBeGreaterThan(0);
   });
 
   it('exposes Utilisateurs under /admin/users without a students route', () => {
-    const admin = routes.find(route => route.path === 'admin');
-    expect(admin?.children?.some(route => route.path === 'users')).toBe(true);
-    expect(admin?.children?.some(route => route.path === 'students')).toBe(false);
+    const admin = routes.find((route) => route.path === 'admin');
+    expect(admin?.children?.some((route) => route.path === 'users')).toBe(true);
+    expect(admin?.children?.some((route) => route.path === 'students')).toBe(false);
   });
 });

@@ -1,12 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-const META: Record<string, { label: string; tone: string; icon: string }> = {
-  PENDING: { label: 'En attente', tone: 'warning', icon: '▷' },
+type Tone = 'warning' | 'success' | 'danger' | 'info' | 'neutral';
+
+interface BadgeMeta {
+  label: string;
+  tone: Tone;
+  icon: string;
+  /** Live states get a pulsing indicator. */
+  live?: boolean;
+}
+
+const META: Record<string, BadgeMeta> = {
+  PENDING: { label: 'En attente', tone: 'warning', icon: '▷', live: true },
   APPROVED: { label: 'Approuvée', tone: 'success', icon: '✓' },
   REJECTED: { label: 'Refusée', tone: 'danger', icon: '×' },
   CONFIRMED: { label: 'Confirmé', tone: 'info', icon: '✓' },
   UPCOMING: { label: 'Confirmé', tone: 'info', icon: '✓' },
-  ONGOING: { label: 'En cours', tone: 'warning', icon: '●' },
+  ONGOING: { label: 'En cours', tone: 'warning', icon: '●', live: true },
   COMPLETED: { label: 'Terminé', tone: 'neutral', icon: '—' },
   CANCELLED: { label: 'Annulé', tone: 'danger', icon: '×' },
   ACTIVE: { label: 'Active', tone: 'success', icon: '●' },
@@ -18,10 +28,61 @@ const META: Record<string, { label: string; tone: string; icon: string }> = {
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="badge" [class]="'badge ' + meta().tone"><span aria-hidden="true">{{ meta().icon }}</span>{{ meta().label }}</span>`,
-  styles: [`.badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.28rem .62rem;font-size:.75rem;font-weight:800;white-space:nowrap}.warning{color:#8a5600;background:#fff4d6}.success{color:var(--aiac-success);background:#e7f7ef}.danger{color:var(--aiac-danger);background:#fdecea}.info{color:var(--aiac-blue);background:var(--aiac-light-blue)}.neutral{color:#556274;background:#edf1f5}`],
+  template: `<span [class]="'badge ' + meta().tone" [class.live]="meta().live"
+    ><span class="icon" aria-hidden="true">{{ meta().icon }}</span
+    >{{ meta().label }}</span
+  >`,
+  styles: `
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.65rem;
+      border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 750;
+      white-space: nowrap;
+      animation: scale-in 0.3s var(--ease-out) both;
+    }
+    .icon {
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+    .live .icon {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      font-size: 0;
+      background: currentColor;
+      animation: pulse-ring 1.6s ease-out infinite;
+    }
+    .warning {
+      color: var(--tone-warning-fg);
+      background: var(--tone-warning-bg);
+    }
+    .success {
+      color: var(--tone-success-fg);
+      background: var(--tone-success-bg);
+    }
+    .danger {
+      color: var(--tone-danger-fg);
+      background: var(--tone-danger-bg);
+    }
+    .info {
+      color: var(--tone-info-fg);
+      background: var(--tone-info-bg);
+    }
+    .neutral {
+      color: var(--tone-neutral-fg);
+      background: var(--tone-neutral-bg);
+    }
+  `,
 })
 export class StatusBadgeComponent {
   readonly status = input.required<string>();
-  readonly meta = computed(() => META[this.status()] ?? { label: this.status(), tone: 'neutral', icon: '•' });
+  readonly meta = computed<BadgeMeta>(
+    () => META[this.status()] ?? { label: this.status(), tone: 'neutral', icon: '•' },
+  );
 }

@@ -7,7 +7,7 @@ export const REQUESTER_TYPES = [
   'RESPONSABLE_DEPARTEMENT',
   'RESPONSABLE_FILIERE',
 ] as const;
-export type RequesterType = typeof REQUESTER_TYPES[number];
+export type RequesterType = (typeof REQUESTER_TYPES)[number];
 export type ReservationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 export type EventStatus = 'CONFIRMED' | 'CANCELLED';
 export type EventTemporalStatus = 'UPCOMING' | 'ONGOING' | 'COMPLETED';
@@ -234,18 +234,18 @@ export const REQUESTER_TYPE_LABELS: Readonly<Record<RequesterType, string>> = {
   RESPONSABLE_FILIERE: 'Responsable de filière',
 };
 
-export const REQUESTER_TYPE_OPTIONS = REQUESTER_TYPES.map(value => ({
+export const REQUESTER_TYPE_OPTIONS = REQUESTER_TYPES.map((value) => ({
   value,
   label: REQUESTER_TYPE_LABELS[value],
 }));
 
-export const USER_FUNCTION_FILTER_OPTIONS: ReadonlyArray<{ value: UserFunctionFilter; label: string }> = [
-  { value: 'ADMIN', label: 'Administrateur' },
-  ...REQUESTER_TYPE_OPTIONS,
-];
+export const USER_FUNCTION_FILTER_OPTIONS: ReadonlyArray<{
+  value: UserFunctionFilter;
+  label: string;
+}> = [{ value: 'ADMIN', label: 'Administrateur' }, ...REQUESTER_TYPE_OPTIONS];
 
 export function isRequesterType(value: unknown): value is RequesterType {
-  return typeof value === 'string' && REQUESTER_TYPES.some(type => type === value);
+  return typeof value === 'string' && REQUESTER_TYPES.some((type) => type === value);
 }
 
 export function requesterTypeLabel(type: RequesterType | null | undefined): string {
@@ -253,6 +253,8 @@ export function requesterTypeLabel(type: RequesterType | null | undefined): stri
 }
 
 /** Libellé d'affichage centralisé : le rôle technique MEMBER n'est jamais présenté. */
-export function userRoleLabel(user: Pick<User, 'role' | 'requesterType'> | null | undefined): string {
+export function userRoleLabel(
+  user: Pick<User, 'role' | 'requesterType'> | null | undefined,
+): string {
   return user?.role === 'ADMIN' ? 'Administrateur' : requesterTypeLabel(user?.requesterType);
 }

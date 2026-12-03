@@ -54,11 +54,24 @@ describe('AdminEventsComponent', () => {
 
   it('shows a completed event in history without the cancel action', () => {
     const completed: Event = {
-      id: 4, title: 'Ancien atelier', description: 'Historique', status: 'CONFIRMED',
-      temporalStatus: 'COMPLETED', date: '2026-08-02', startTime: '14:33:00', endTime: '16:38:00',
-      roomId: 1, roomNumber: 'A1', roomType: 'Cours', roomLocation: 'Bloc A', organizerId: 1,
-      organizerFullName: 'Nadia Bennani', organizerEmail: 'nadia@aiac.ma', reservationId: 10,
-      createdAt: '2026-08-01T10:00:00', cancelledAt: null,
+      id: 4,
+      title: 'Ancien atelier',
+      description: 'Historique',
+      status: 'CONFIRMED',
+      temporalStatus: 'COMPLETED',
+      date: '2026-08-02',
+      startTime: '14:33:00',
+      endTime: '16:38:00',
+      roomId: 1,
+      roomNumber: 'A1',
+      roomType: 'Cours',
+      roomLocation: 'Bloc A',
+      organizerId: 1,
+      organizerFullName: 'Nadia Bennani',
+      organizerEmail: 'nadia@aiac.ma',
+      reservationId: 10,
+      createdAt: '2026-08-01T10:00:00',
+      cancelledAt: null,
     };
     TestBed.configureTestingModule({
       imports: [AdminEventsComponent],

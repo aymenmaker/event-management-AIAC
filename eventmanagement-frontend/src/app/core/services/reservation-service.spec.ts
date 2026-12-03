@@ -16,9 +16,7 @@ describe('ReservationService contracts', () => {
   afterEach(() => http.verify());
 
   it('sends roomId for approval', () => {
-    service
-      .decide(9, { status: 'APPROVED', roomId: 3 })
-      .subscribe();
+    service.decide(9, { status: 'APPROVED', roomId: 3 }).subscribe();
     const request = http.expectOne((item) => item.url.endsWith('/reservations/9/decision'));
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
@@ -37,15 +35,25 @@ describe('ReservationService contracts', () => {
   });
 
   it('requests the real paginated admin endpoint with newest reservations first', () => {
-    service.list({ page: 0, size: 10, status: 'PENDING', sort: 'createdAt,desc' }).subscribe(response => {
-      expect(response.content).toEqual([]);
-    });
-    const request = http.expectOne(item => item.url.endsWith('/reservations'));
+    service
+      .list({ page: 0, size: 10, status: 'PENDING', sort: 'createdAt,desc' })
+      .subscribe((response) => {
+        expect(response.content).toEqual([]);
+      });
+    const request = http.expectOne((item) => item.url.endsWith('/reservations'));
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('page')).toBe('0');
     expect(request.request.params.get('size')).toBe('10');
     expect(request.request.params.get('status')).toBe('PENDING');
     expect(request.request.params.get('sort')).toBe('createdAt,desc');
-    request.flush({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true });
+    request.flush({
+      content: [],
+      page: 0,
+      size: 10,
+      totalElements: 0,
+      totalPages: 0,
+      first: true,
+      last: true,
+    });
   });
 });

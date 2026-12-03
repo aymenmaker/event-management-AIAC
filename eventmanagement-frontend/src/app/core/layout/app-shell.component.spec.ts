@@ -7,10 +7,35 @@ import { Room, User } from '../models/api.models';
 import { RoomService } from '../services/domain.services';
 import { AppShellComponent } from './app-shell.component';
 
-const admin: User = { id: 1, firstName: 'Youssef', lastName: 'Alami', fullName: 'Youssef Alami', email: 'admin@aiac.ma', role: 'ADMIN', requesterType: null, enabled: true };
+const admin: User = {
+  id: 1,
+  firstName: 'Youssef',
+  lastName: 'Alami',
+  fullName: 'Youssef Alami',
+  email: 'admin@aiac.ma',
+  role: 'ADMIN',
+  requesterType: null,
+  enabled: true,
+};
 const rooms: Room[] = [
-  ...Array.from({ length: 7 }, (_, index) => ({ id: index + 1, number: `D10${index + 1}`, type: 'Salle de conférence', capacity: 40, equipment: null, location: 'Bloc D', active: true })),
-  { id: 20, number: 'A101', type: 'Laboratoire', capacity: 24, equipment: 'Microscopes', location: 'Bloc A', active: true },
+  ...Array.from({ length: 7 }, (_, index) => ({
+    id: index + 1,
+    number: `D10${index + 1}`,
+    type: 'Salle de conférence',
+    capacity: 40,
+    equipment: null,
+    location: 'Bloc D',
+    active: true,
+  })),
+  {
+    id: 20,
+    number: 'A101',
+    type: 'Laboratoire',
+    capacity: 24,
+    equipment: 'Microscopes',
+    location: 'Bloc A',
+    active: true,
+  },
 ];
 
 @Component({ template: '' })
@@ -23,14 +48,25 @@ describe('AppShellComponent room menu', () => {
       imports: [AppShellComponent],
       providers: [
         provideRouter([{ path: 'admin/rooms', component: EmptyRoomsPage }]),
-        { provide: AuthService, useValue: { user: signal(admin), hasRole: (role: string) => role === 'ADMIN', logout: vi.fn() } },
-        { provide: RoomService, useValue: {
-          typeCatalog: () => of([
-            { value: 'SALLE_CONFERENCE', label: 'Salle de conférence' },
-            { value: 'LABORATOIRE', label: 'Laboratoire' },
-          ]),
-          menuRooms: () => menuRooms.asObservable(),
-        } },
+        {
+          provide: AuthService,
+          useValue: {
+            user: signal(admin),
+            hasRole: (role: string) => role === 'ADMIN',
+            logout: vi.fn(),
+          },
+        },
+        {
+          provide: RoomService,
+          useValue: {
+            typeCatalog: () =>
+              of([
+                { value: 'SALLE_CONFERENCE', label: 'Salle de conférence' },
+                { value: 'LABORATOIRE', label: 'Laboratoire' },
+              ]),
+            menuRooms: () => menuRooms.asObservable(),
+          },
+        },
       ],
     });
     const router = TestBed.inject(Router);
@@ -46,10 +82,26 @@ describe('AppShellComponent room menu', () => {
     expect(fixture.nativeElement.textContent).toContain('D101');
     expect(fixture.nativeElement.textContent).toContain('A101');
     expect(fixture.nativeElement.textContent).toContain('+ 2 autres');
-    expect((fixture.nativeElement.querySelector('.room-number-link') as HTMLAnchorElement).getAttribute('href')).toContain('room=D101');
-    expect((fixture.nativeElement.querySelector('.room-type-link') as HTMLAnchorElement).getAttribute('href')).toContain('type=SALLE_CONFERENCE');
-    expect((fixture.nativeElement.querySelector('.room-type-link') as HTMLAnchorElement).getAttribute('href')).toContain('page=0');
-    expect((fixture.nativeElement.querySelector('.rooms-submenu > a') as HTMLAnchorElement).getAttribute('href')).toBe('/admin/rooms');
+    expect(
+      (fixture.nativeElement.querySelector('.room-number-link') as HTMLAnchorElement).getAttribute(
+        'href',
+      ),
+    ).toContain('room=D101');
+    expect(
+      (fixture.nativeElement.querySelector('.room-type-link') as HTMLAnchorElement).getAttribute(
+        'href',
+      ),
+    ).toContain('type=SALLE_CONFERENCE');
+    expect(
+      (fixture.nativeElement.querySelector('.room-type-link') as HTMLAnchorElement).getAttribute(
+        'href',
+      ),
+    ).toContain('page=0');
+    expect(
+      (fixture.nativeElement.querySelector('.rooms-submenu > a') as HTMLAnchorElement).getAttribute(
+        'href',
+      ),
+    ).toBe('/admin/rooms');
 
     nav.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();

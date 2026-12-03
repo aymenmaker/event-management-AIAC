@@ -1,0 +1,9 @@
+target/
+.idea/
+.m2/
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+postman/

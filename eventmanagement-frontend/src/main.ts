@@ -5,5 +5,6 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
 registerLocaleData(localeFr);
-bootstrapApplication(App, appConfig)
-  .catch(error => console.error('Angular bootstrap failed', error));
+bootstrapApplication(App, appConfig).catch((error) =>
+  console.error('Angular bootstrap failed', error),
+);

@@ -15,10 +15,13 @@ describe('ReservationFormComponent', () => {
         provideRouter([]),
         {
           provide: RoomService,
-          useValue: { types: () => of([
-            { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
-            { value: 'LABORATOIRE', label: 'Laboratoire' },
-          ]) },
+          useValue: {
+            types: () =>
+              of([
+                { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
+                { value: 'LABORATOIRE', label: 'Laboratoire' },
+              ]),
+          },
         },
         { provide: ReservationService, useValue: { create } },
         { provide: ToastService, useValue: { show: vi.fn() } },

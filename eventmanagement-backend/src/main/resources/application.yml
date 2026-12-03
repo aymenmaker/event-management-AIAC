@@ -16,7 +16,6 @@ spring:
       hibernate:
         format_sql: true
 
-
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
     baseline-on-migrate: true
@@ -38,8 +37,16 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
 server:
   port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json,text/html,text/css,application/javascript
+    min-response-size: 1KB
   error:
     include-message: never
     include-binding-errors: never
@@ -65,3 +72,39 @@ app:
     password: ${ADMIN_BOOTSTRAP_PASSWORD:}
     first-name: ${ADMIN_BOOTSTRAP_FIRST_NAME:AIAC}
     last-name: ${ADMIN_BOOTSTRAP_LAST_NAME:Administrator}
+
+  version: '@project.version@'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: AIAC Events API
+    version: '@project.version@'
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    operations-sorter: method
+    tags-sorter: alpha
+    persist-authorization: true
+
+logging:
+  pattern:
+    correlation: '[%X{requestId:-}] '
+  level:
+    ma.aiac.eventmanagement: ${APP_LOG_LEVEL:INFO}

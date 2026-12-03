@@ -33,7 +33,9 @@ import { ParticipantPreviewComponent } from '../../shared/components/participant
 import { PaginationComponent } from '../../shared/components/pagination.component';
 import { canCancel, eventDisplayStatus } from '../member/event-participation.policy';
 
-function pageValue<T>(value: { content: T[]; page: number; totalElements: number; totalPages: number } | T[]) {
+function pageValue<T>(
+  value: { content: T[]; page: number; totalElements: number; totalPages: number } | T[],
+) {
   return Array.isArray(value)
     ? { content: value, page: 0, totalElements: value.length, totalPages: value.length ? 1 : 0 }
     : value;
@@ -52,12 +54,29 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-page-header
       title="Gestion des salles"
-      [subtitle]="selectedRoomTypeLabel() ? 'Type : ' + selectedRoomTypeLabel() : 'Créez, mettez à jour et désactivez les espaces.'"
+      [subtitle]="
+        selectedRoomTypeLabel()
+          ? 'Type : ' + selectedRoomTypeLabel()
+          : 'Créez, mettez à jour et désactivez les espaces.'
+      "
       ><button class="btn btn-primary" (click)="openCreate()">
         Ajouter une salle
       </button></app-page-header
     >
-    <section class="room-summary" aria-label="Synthèse des salles"><div><strong>{{ totalElements() }}</strong><span>Résultats</span></div><div><strong>{{ rooms().length }}</strong><span>Sur cette page</span></div><div><strong>{{ activeCount() }}</strong><span>Actives sur la page</span></div></section>
+    <section class="room-summary" aria-label="Synthèse des salles">
+      <div>
+        <strong>{{ totalElements() }}</strong
+        ><span>Résultats</span>
+      </div>
+      <div>
+        <strong>{{ rooms().length }}</strong
+        ><span>Sur cette page</span>
+      </div>
+      <div>
+        <strong>{{ activeCount() }}</strong
+        ><span>Actives sur la page</span>
+      </div>
+    </section>
     <div class="toolbar">
       <input
         class="form-control"
@@ -66,7 +85,19 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
         aria-label="Rechercher une salle"
         [value]="query()"
         (input)="changeRoomFilter('search', $any($event.target).value)"
-      /><select class="form-control filter" aria-label="Filtrer par type" [value]="typeFilter()" (change)="changeRoomFilter('type', $any($event.target).value)"><option value="all" [selected]="typeFilter() === 'all'">Tous les types</option>@for(type of roomTypes(); track type.value){<option [value]="type.value" [selected]="typeFilter() === type.value">{{ type.label }}</option>}</select><select
+      /><select
+        class="form-control filter"
+        aria-label="Filtrer par type"
+        [value]="typeFilter()"
+        (change)="changeRoomFilter('type', $any($event.target).value)"
+      >
+        <option value="all" [selected]="typeFilter() === 'all'">Tous les types</option>
+        @for (type of roomTypes(); track type.value) {
+          <option [value]="type.value" [selected]="typeFilter() === type.value">
+            {{ type.label }}
+          </option>
+        }</select
+      ><select
         class="form-control filter"
         aria-label="Filtrer par statut"
         [value]="activeFilter()"
@@ -74,8 +105,17 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
       >
         <option value="all">Toutes</option>
         <option value="active">Actives</option>
-        <option value="inactive">Inactives</option>
-      </select><select class="form-control filter" aria-label="Trier les salles" [value]="sortOption()" (change)="changeRoomFilter('sort', $any($event.target).value)"><option value="number,asc">Numéro</option><option value="type,asc">Type</option><option value="capacity,desc">Capacité</option></select>
+        <option value="inactive">Inactives</option></select
+      ><select
+        class="form-control filter"
+        aria-label="Trier les salles"
+        [value]="sortOption()"
+        (change)="changeRoomFilter('sort', $any($event.target).value)"
+      >
+        <option value="number,asc">Numéro</option>
+        <option value="type,asc">Type</option>
+        <option value="capacity,desc">Capacité</option>
+      </select>
     </div>
     <app-view-state
       [loading]="loading()"
@@ -117,7 +157,13 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
                         Désactiver
                       </button>
                     } @else {
-                      <button class="btn btn-secondary" [disabled]="saving()" (click)="reactivate(room)">Réactiver</button>
+                      <button
+                        class="btn btn-secondary"
+                        [disabled]="saving()"
+                        (click)="reactivate(room)"
+                      >
+                        Réactiver
+                      </button>
                     }
                   </div>
                 </td>
@@ -126,7 +172,14 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
           </tbody>
         </table>
       </div>
-      <app-pagination [page]="page()" [size]="size()" [totalElements]="totalElements()" [totalPages]="totalPages()" (pageChange)="changeRoomPage($event)" (sizeChange)="changeRoomSize($event)" />
+      <app-pagination
+        [page]="page()"
+        [size]="size()"
+        [totalElements]="totalElements()"
+        [totalPages]="totalPages()"
+        (pageChange)="changeRoomPage($event)"
+        (sizeChange)="changeRoomSize($event)"
+      />
     }
     @if (editorOpen()) {
       <div class="backdrop" (click)="closeEditor()">
@@ -226,7 +279,27 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
       .filter {
         max-width: 180px;
       }
-      .room-summary{display:grid;grid-template-columns:repeat(3,minmax(120px,180px));gap:.75rem;margin-bottom:1rem}.room-summary div{display:grid;padding:.85rem 1rem;background:#fff;border:1px solid var(--aiac-border);border-radius:12px}.room-summary strong{font-size:1.35rem;color:var(--aiac-navy)}.room-summary span{font-size:.78rem;color:var(--aiac-muted)}
+      .room-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(120px, 180px));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .room-summary div {
+        display: grid;
+        padding: 0.85rem 1rem;
+        background: var(--aiac-surface);
+        border: 1px solid var(--aiac-border);
+        border-radius: 12px;
+      }
+      .room-summary strong {
+        font-size: 1.35rem;
+        color: var(--aiac-heading);
+      }
+      .room-summary span {
+        font-size: 0.78rem;
+        color: var(--aiac-muted);
+      }
       .backdrop {
         position: fixed;
         inset: 0;
@@ -240,7 +313,7 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
         width: min(680px, 100%);
         max-height: calc(100vh - 2rem);
         overflow: auto;
-        background: #fff;
+        background: var(--aiac-surface);
         border-radius: 18px;
         padding: 1.4rem;
       }
@@ -266,7 +339,12 @@ function pageValue<T>(value: { content: T[]; page: number; totalElements: number
         font-weight: 700;
       }
       @media (max-width: 600px) {
-        .room-summary{grid-template-columns:1fr 1fr}.room-summary div:first-child{grid-column:1/-1}
+        .room-summary {
+          grid-template-columns: 1fr 1fr;
+        }
+        .room-summary div:first-child {
+          grid-column: 1/-1;
+        }
         .modal .grid {
           grid-template-columns: 1fr;
         }
@@ -299,8 +377,10 @@ export class AdminRoomsComponent {
   readonly size = signal(10);
   readonly totalElements = signal(0);
   readonly totalPages = signal(0);
-  readonly activeCount = computed(() => this.rooms().filter(room => room.active).length);
-  readonly selectedRoomTypeLabel = computed(() => this.roomTypes().find(type => type.value === this.typeFilter())?.label ?? '');
+  readonly activeCount = computed(() => this.rooms().filter((room) => room.active).length);
+  readonly selectedRoomTypeLabel = computed(
+    () => this.roomTypes().find((type) => type.value === this.typeFilter())?.label ?? '',
+  );
   readonly filtered = computed(() => {
     const q = this.query().toLowerCase(),
       status = this.activeFilter(),
@@ -309,7 +389,9 @@ export class AdminRoomsComponent {
       (r) =>
         `${r.number} ${r.type} ${r.location}`.toLowerCase().includes(q) &&
         (status === 'all' || r.active === (status === 'active')) &&
-        (type === 'all' || r.type === type || this.roomTypes().some(option => option.value === type && option.label === r.type)),
+        (type === 'all' ||
+          r.type === type ||
+          this.roomTypes().some((option) => option.value === type && option.label === r.type)),
     );
   });
   readonly form = new FormGroup({
@@ -334,7 +416,7 @@ export class AdminRoomsComponent {
   });
   constructor() {
     if (this.route) {
-      this.route.queryParamMap.subscribe(params => {
+      this.route.queryParamMap.subscribe((params) => {
         this.typeFilter.set(params.get('type') ?? 'all');
         this.query.set(params.get('room') ?? params.get('search') ?? '');
         this.activeFilter.set(params.get('active') ?? 'all');
@@ -355,7 +437,9 @@ export class AdminRoomsComponent {
     return this.roomTypes().some((type) => type.value === value || type.label === value);
   }
   private typeValue(value: string): string {
-    return this.roomTypes().find((type) => type.label === value || type.value === value)?.value ?? value;
+    return (
+      this.roomTypes().find((type) => type.label === value || type.value === value)?.value ?? value
+    );
   }
   load(): void {
     this.loading.set(true);
@@ -389,19 +473,33 @@ export class AdminRoomsComponent {
     this.page.set(0);
     this.syncRoomUrl();
   }
-  changeRoomPage(page: number): void { this.page.set(page); this.syncRoomUrl(); }
-  changeRoomSize(size: number): void { this.size.set(size); this.page.set(0); this.syncRoomUrl(); }
+  changeRoomPage(page: number): void {
+    this.page.set(page);
+    this.syncRoomUrl();
+  }
+  changeRoomSize(size: number): void {
+    this.size.set(size);
+    this.page.set(0);
+    this.syncRoomUrl();
+  }
   private syncRoomUrl(): void {
-    if (!this.router || !this.route) { this.load(); return; }
-    void this.router.navigate([], { relativeTo: this.route, queryParams: {
-      type: this.typeFilter() === 'all' ? null : this.typeFilter(),
-      search: this.query().trim() || null,
-      room: null,
-      active: this.activeFilter() === 'all' ? null : this.activeFilter(),
-      sort: this.sortOption() === 'number,asc' ? null : this.sortOption(),
-      page: this.page(),
-      size: this.size() === 10 ? null : this.size(),
-    }, queryParamsHandling: 'merge' });
+    if (!this.router || !this.route) {
+      this.load();
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        type: this.typeFilter() === 'all' ? null : this.typeFilter(),
+        search: this.query().trim() || null,
+        room: null,
+        active: this.activeFilter() === 'all' ? null : this.activeFilter(),
+        sort: this.sortOption() === 'number,asc' ? null : this.sortOption(),
+        page: this.page(),
+        size: this.size() === 10 ? null : this.size(),
+      },
+      queryParamsHandling: 'merge',
+    });
   }
   openCreate(): void {
     this.editing.set(null);
@@ -474,26 +572,37 @@ export class AdminRoomsComponent {
   reactivate(room: Room): void {
     if (this.saving()) return;
     this.saving.set(true);
-    this.api.update(room.id, {
-      number: room.number,
-      type: this.typeValue(room.type),
-      capacity: room.capacity,
-      equipment: room.equipment,
-      location: room.location,
-      active: true,
-    }).pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: updated => {
-        this.rooms.update(items => items.map(item => item.id === updated.id ? updated : item));
-        this.toast.show('Salle réactivée.');
-      },
-      error: error => this.toast.show(mapApiError(error).message, 'error'),
-    });
+    this.api
+      .update(room.id, {
+        number: room.number,
+        type: this.typeValue(room.type),
+        capacity: room.capacity,
+        equipment: room.equipment,
+        location: room.location,
+        active: true,
+      })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: (updated) => {
+          this.rooms.update((items) =>
+            items.map((item) => (item.id === updated.id ? updated : item)),
+          );
+          this.toast.show('Salle réactivée.');
+        },
+        error: (error) => this.toast.show(mapApiError(error).message, 'error'),
+      });
   }
 }
 
 @Component({
   selector: 'app-admin-reservations',
-  imports: [DatePipe, PageHeaderComponent, ViewStateComponent, StatusBadgeComponent, PaginationComponent],
+  imports: [
+    DatePipe,
+    PageHeaderComponent,
+    ViewStateComponent,
+    StatusBadgeComponent,
+    PaginationComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-page-header
       title="Gestion des réservations"
@@ -517,8 +626,23 @@ export class AdminRoomsComponent {
         <option value="PENDING">En attente</option>
         <option value="APPROVED">Approuvées</option>
         <option value="REJECTED">Refusées</option>
-        <option value="CANCELLED">Annulées</option>
-      </select><input class="form-control filter" type="date" aria-label="Filtrer par date" [value]="dateFilter()" (change)="changeReservationFilter('date', $any($event.target).value)" /><select class="form-control filter" aria-label="Trier les demandes" [value]="sortOption()" (change)="changeReservationFilter('sort', $any($event.target).value)"><option value="createdAt,desc">Plus récentes</option><option value="createdAt,asc">Plus anciennes</option><option value="requestedDate,asc">Date événement</option></select>
+        <option value="CANCELLED">Annulées</option></select
+      ><input
+        class="form-control filter"
+        type="date"
+        aria-label="Filtrer par date"
+        [value]="dateFilter()"
+        (change)="changeReservationFilter('date', $any($event.target).value)"
+      /><select
+        class="form-control filter"
+        aria-label="Trier les demandes"
+        [value]="sortOption()"
+        (change)="changeReservationFilter('sort', $any($event.target).value)"
+      >
+        <option value="createdAt,desc">Plus récentes</option>
+        <option value="createdAt,asc">Plus anciennes</option>
+        <option value="requestedDate,asc">Date événement</option>
+      </select>
     </div>
     <app-view-state
       [loading]="loading()"
@@ -558,7 +682,8 @@ export class AdminRoomsComponent {
                 <td>{{ item.requestedRoomType }}</td>
                 <td>
                   @if (item.roomNumber) {
-                    <strong>{{ item.roomNumber }}</strong><br /><small class="muted">{{ item.roomLocation }}</small>
+                    <strong>{{ item.roomNumber }}</strong
+                    ><br /><small class="muted">{{ item.roomLocation }}</small>
                   } @else {
                     <span class="muted">Non attribuée</span>
                   }
@@ -587,7 +712,14 @@ export class AdminRoomsComponent {
           </tbody>
         </table>
       </div>
-      <app-pagination [page]="page()" [size]="size()" [totalElements]="totalElements()" [totalPages]="totalPages()" (pageChange)="changeReservationPage($event)" (sizeChange)="changeReservationSize($event)" />
+      <app-pagination
+        [page]="page()"
+        [size]="size()"
+        [totalElements]="totalElements()"
+        [totalPages]="totalPages()"
+        (pageChange)="changeReservationPage($event)"
+        (sizeChange)="changeReservationSize($event)"
+      />
     }
     @if (selected()) {
       <div class="decision-backdrop" (click)="close()">
@@ -647,7 +779,11 @@ export class AdminRoomsComponent {
               class="btn"
               [class.btn-primary]="decision() === 'APPROVED'"
               [class.btn-danger]="decision() === 'REJECTED'"
-              [disabled]="busy() || (decision() === 'APPROVED' && !selectedRoomId()) || (decision() === 'REJECTED' && !rejectionReason().trim())"
+              [disabled]="
+                busy() ||
+                (decision() === 'APPROVED' && !selectedRoomId()) ||
+                (decision() === 'REJECTED' && !rejectionReason().trim())
+              "
               (click)="decide()"
             >
               {{ decision() === 'APPROVED' ? 'Approuver la demande' : 'Refuser la demande' }}
@@ -664,7 +800,7 @@ export class AdminRoomsComponent {
       .decision-backdrop {
         position: fixed;
         inset: 0;
-        background: #001b35aa;
+        background: rgba(5, 18, 34, 0.58);
         display: grid;
         place-items: center;
         padding: 1rem;
@@ -738,7 +874,7 @@ export class AdminReservationsComponent {
   });
   constructor() {
     if (this.route) {
-      this.route.queryParamMap.subscribe(params => {
+      this.route.queryParamMap.subscribe((params) => {
         this.query.set(params.get('search') ?? '');
         this.statusFilter.set(params.get('status') ?? 'ALL');
         this.dateFilter.set(params.get('date') ?? '');
@@ -753,9 +889,13 @@ export class AdminReservationsComponent {
     this.loading.set(true);
     this.api
       .list({
-        page: this.page(), size: this.size(), search: this.query(),
-        status: this.statusFilter() === 'ALL' ? undefined : this.statusFilter() as ReservationStatus,
-        date: this.dateFilter() || undefined, sort: this.sortOption(),
+        page: this.page(),
+        size: this.size(),
+        search: this.query(),
+        status:
+          this.statusFilter() === 'ALL' ? undefined : (this.statusFilter() as ReservationStatus),
+        date: this.dateFilter() || undefined,
+        sort: this.sortOption(),
       })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
@@ -776,9 +916,9 @@ export class AdminReservationsComponent {
     if (!rawReservationId) return;
     const reservationId = Number(rawReservationId);
     if (!Number.isFinite(reservationId)) return;
-    const item = this.items().find(candidate => candidate.id === reservationId);
+    const item = this.items().find((candidate) => candidate.id === reservationId);
     if (!item) {
-      this.api.get(reservationId).subscribe({ next: linked => this.openLinkedItem(linked) });
+      this.api.get(reservationId).subscribe({ next: (linked) => this.openLinkedItem(linked) });
       return;
     }
     this.openLinkedItem(item);
@@ -799,21 +939,35 @@ export class AdminReservationsComponent {
     this.page.set(0);
     this.syncReservationUrl();
   }
-  changeReservationPage(page: number): void { this.page.set(page); this.syncReservationUrl(); }
-  changeReservationSize(size: number): void { this.size.set(size); this.page.set(0); this.syncReservationUrl(); }
+  changeReservationPage(page: number): void {
+    this.page.set(page);
+    this.syncReservationUrl();
+  }
+  changeReservationSize(size: number): void {
+    this.size.set(size);
+    this.page.set(0);
+    this.syncReservationUrl();
+  }
   requesterLabel = requesterTypeLabel;
   private syncReservationUrl(): void {
-    if (!this.router || !this.route) { this.load(); return; }
-    void this.router.navigate([], { relativeTo: this.route, queryParams: {
-      search: this.query().trim() || null,
-      status: this.statusFilter() === 'ALL' ? null : this.statusFilter(),
-      date: this.dateFilter() || null,
-      sort: this.sortOption() === 'createdAt,desc' ? null : this.sortOption(),
-      page: this.page(),
-      size: this.size() === 10 ? null : this.size(),
-      reservation: null,
-      decision: null,
-    }, queryParamsHandling: 'merge' });
+    if (!this.router || !this.route) {
+      this.load();
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.query().trim() || null,
+        status: this.statusFilter() === 'ALL' ? null : this.statusFilter(),
+        date: this.dateFilter() || null,
+        sort: this.sortOption() === 'createdAt,desc' ? null : this.sortOption(),
+        page: this.page(),
+        size: this.size() === 10 ? null : this.size(),
+        reservation: null,
+        decision: null,
+      },
+      queryParamsHandling: 'merge',
+    });
   }
   ask(item: Reservation, status: 'APPROVED' | 'REJECTED'): void {
     this.selected.set(item);
@@ -898,10 +1052,34 @@ export class AdminReservationsComponent {
       subtitle="Consultez et gérez les événements confirmés de l’Académie."
     />
     <div class="toolbar event-toolbar">
-      <input class="form-control" type="search" placeholder="Titre, organisateur, salle…" aria-label="Rechercher un événement" [value]="eventQuery()" (input)="changeEventFilter('search', $any($event.target).value)" />
+      <input
+        class="form-control"
+        type="search"
+        placeholder="Titre, organisateur, salle…"
+        aria-label="Rechercher un événement"
+        [value]="eventQuery()"
+        (input)="changeEventFilter('search', $any($event.target).value)"
+      />
       <div class="filter-tabs" role="group" aria-label="Filtrer les événements">
-        @for (filter of eventFilters; track filter.value) { <button [class.active]="eventFilter() === filter.value" (click)="changeEventFilter('status', filter.value)">{{ filter.label }}</button> }
-      </div><select class="form-control sort-filter" aria-label="Trier les événements" [value]="sortOption()" (change)="changeEventFilter('sort', $any($event.target).value)"><option value="reservationRequest.requestedDate,desc">Date décroissante</option><option value="reservationRequest.requestedDate,asc">Date croissante</option><option value="title,asc">Titre</option></select>
+        @for (filter of eventFilters; track filter.value) {
+          <button
+            [class.active]="eventFilter() === filter.value"
+            (click)="changeEventFilter('status', filter.value)"
+          >
+            {{ filter.label }}
+          </button>
+        }
+      </div>
+      <select
+        class="form-control sort-filter"
+        aria-label="Trier les événements"
+        [value]="sortOption()"
+        (change)="changeEventFilter('sort', $any($event.target).value)"
+      >
+        <option value="reservationRequest.requestedDate,desc">Date décroissante</option>
+        <option value="reservationRequest.requestedDate,asc">Date croissante</option>
+        <option value="title,asc">Titre</option>
+      </select>
     </div>
     <app-view-state
       [loading]="loading()"
@@ -931,7 +1109,11 @@ export class AdminReservationsComponent {
                   <strong>{{ item.title }}</strong
                   ><br /><small class="muted">{{ item.description }}</small>
                 </td>
-                <td>{{ item.organizerFullName }}<br /><small class="muted">{{ requesterLabel(item.organizerRequesterType) }}</small></td>
+                <td>
+                  {{ item.organizerFullName }}<br /><small class="muted">{{
+                    requesterLabel(item.organizerRequesterType)
+                  }}</small>
+                </td>
                 <td>{{ item.roomNumber }} · {{ item.roomLocation }}</td>
                 <td>
                   {{ item.date | date: 'dd/MM/yyyy' }}<br />{{ item.startTime.slice(0, 5) }}–{{
@@ -939,12 +1121,19 @@ export class AdminReservationsComponent {
                   }}
                 </td>
                 <td><app-status-badge [status]="eventDisplayStatus(item)" /></td>
-                <td><app-participant-preview [participants]="item.participantPreview ?? null" [total]="item.participantCount ?? 0" (activated)="participantsEvent.set(item)" /></td>
+                <td>
+                  <app-participant-preview
+                    [participants]="item.participantPreview ?? null"
+                    [total]="item.participantCount ?? 0"
+                    (activated)="participantsEvent.set(item)"
+                  />
+                </td>
                 <td>
                   <div class="actions">
                     <button class="btn btn-secondary" (click)="participantsEvent.set(item)">
-                      {{ participantsButtonLabel(item.participantCount) }}</button
-                    >@if (canCancel(item)) {
+                      {{ participantsButtonLabel(item.participantCount) }}
+                    </button>
+                    @if (canCancel(item)) {
                       <button class="btn btn-danger" (click)="selected.set(item)">Annuler</button>
                     }
                   </div>
@@ -954,7 +1143,14 @@ export class AdminReservationsComponent {
           </tbody>
         </table>
       </div>
-      <app-pagination [page]="page()" [size]="size()" [totalElements]="totalElements()" [totalPages]="totalPages()" (pageChange)="changeEventPage($event)" (sizeChange)="changeEventSize($event)" />
+      <app-pagination
+        [page]="page()"
+        [size]="size()"
+        [totalElements]="totalElements()"
+        [totalPages]="totalPages()"
+        (pageChange)="changeEventPage($event)"
+        (sizeChange)="changeEventSize($event)"
+      />
     }
     <app-event-participants-dialog
       [event]="participantsEvent()"
@@ -970,7 +1166,52 @@ export class AdminReservationsComponent {
       (cancel)="selected.set(null)"
       (confirm)="cancel()"
     />`,
-  styles: [`.event-toolbar{align-items:flex-end}.filter-tabs{display:flex;gap:.35rem;flex-wrap:wrap}.filter-tabs button{min-height:38px;padding:.45rem .7rem;border:1px solid var(--aiac-border);border-radius:8px;background:#fff;color:var(--aiac-muted);font-size:.8rem;font-weight:700}.filter-tabs button.active{border-color:var(--aiac-blue);background:var(--aiac-blue);color:#fff}.sort-filter{max-width:220px}@media(max-width:700px){.event-toolbar{align-items:stretch}.filter-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:.25rem}.filter-tabs button{white-space:nowrap}.sort-filter{max-width:none}}`],
+  styles: [
+    `
+      .event-toolbar {
+        align-items: flex-end;
+      }
+      .filter-tabs {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .filter-tabs button {
+        min-height: 38px;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--aiac-border);
+        border-radius: 8px;
+        background: var(--aiac-surface);
+        color: var(--aiac-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .filter-tabs button.active {
+        border-color: var(--aiac-blue);
+        background: var(--aiac-blue);
+        color: #fff;
+      }
+      .sort-filter {
+        max-width: 220px;
+      }
+      @media (max-width: 700px) {
+        .event-toolbar {
+          align-items: stretch;
+        }
+        .filter-tabs {
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          padding-bottom: 0.25rem;
+        }
+        .filter-tabs button {
+          white-space: nowrap;
+        }
+        .sort-filter {
+          max-width: none;
+        }
+      }
+    `,
+  ],
 })
 export class AdminEventsComponent {
   private readonly api = inject(EventService);
@@ -999,10 +1240,14 @@ export class AdminEventsComponent {
   readonly filteredEvents = computed(() => {
     const query = this.eventQuery().trim().toLocaleLowerCase();
     const filter = this.eventFilter();
-    return this.items().filter(item => {
+    return this.items().filter((item) => {
       const displayStatus = eventDisplayStatus(item);
-      return (filter === 'ALL' || displayStatus === filter)
-        && `${item.title} ${item.organizerFullName} ${item.roomNumber} ${item.roomLocation}`.toLocaleLowerCase().includes(query);
+      return (
+        (filter === 'ALL' || displayStatus === filter) &&
+        `${item.title} ${item.organizerFullName} ${item.roomNumber} ${item.roomLocation}`
+          .toLocaleLowerCase()
+          .includes(query)
+      );
     });
   });
   readonly busy = signal(false);
@@ -1011,7 +1256,7 @@ export class AdminEventsComponent {
   readonly requesterLabel = requesterTypeLabel;
   constructor() {
     if (this.route) {
-      this.route.queryParamMap.subscribe(params => {
+      this.route.queryParamMap.subscribe((params) => {
         this.eventQuery.set(params.get('search') ?? '');
         this.eventFilter.set(params.get('status') ?? 'ALL');
         this.sortOption.set(params.get('sort') ?? 'reservationRequest.requestedDate,desc');
@@ -1022,19 +1267,36 @@ export class AdminEventsComponent {
     } else this.load();
   }
   participantsButtonLabel(count?: number): string {
-    return count == null ? 'Voir les inscrits' : `Voir les ${count} ${count === 1 ? 'inscrit' : 'inscrits'}`;
+    return count == null
+      ? 'Voir les inscrits'
+      : `Voir les ${count} ${count === 1 ? 'inscrit' : 'inscrits'}`;
   }
   participantsLoaded(response: EventParticipantsResponse): void {
-    this.items.update(items => items.map(item => item.id === response.eventId ? {
-      ...item,
-      participantCount: response.participantCount,
-      participantPreview: response.participants.slice(0, 3).map(participant => ({ memberId: participant.memberId, fullName: participant.fullName })),
-    } : item));
+    this.items.update((items) =>
+      items.map((item) =>
+        item.id === response.eventId
+          ? {
+              ...item,
+              participantCount: response.participantCount,
+              participantPreview: response.participants.slice(0, 3).map((participant) => ({
+                memberId: participant.memberId,
+                fullName: participant.fullName,
+              })),
+            }
+          : item,
+      ),
+    );
   }
   load(): void {
     this.loading.set(true);
     this.api
-      .history({ page: this.page(), size: this.size(), search: this.eventQuery(), status: this.eventFilter(), sort: this.sortOption() })
+      .history({
+        page: this.page(),
+        size: this.size(),
+        search: this.eventQuery(),
+        status: this.eventFilter(),
+        sort: this.sortOption(),
+      })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (v) => {
@@ -1055,17 +1317,32 @@ export class AdminEventsComponent {
     this.page.set(0);
     this.syncEventUrl();
   }
-  changeEventPage(page: number): void { this.page.set(page); this.syncEventUrl(); }
-  changeEventSize(size: number): void { this.size.set(size); this.page.set(0); this.syncEventUrl(); }
+  changeEventPage(page: number): void {
+    this.page.set(page);
+    this.syncEventUrl();
+  }
+  changeEventSize(size: number): void {
+    this.size.set(size);
+    this.page.set(0);
+    this.syncEventUrl();
+  }
   private syncEventUrl(): void {
-    if (!this.router || !this.route) { this.load(); return; }
-    void this.router.navigate([], { relativeTo: this.route, queryParams: {
-      search: this.eventQuery().trim() || null,
-      status: this.eventFilter() === 'ALL' ? null : this.eventFilter(),
-      sort: this.sortOption() === 'reservationRequest.requestedDate,desc' ? null : this.sortOption(),
-      page: this.page(),
-      size: this.size() === 10 ? null : this.size(),
-    }, queryParamsHandling: 'merge' });
+    if (!this.router || !this.route) {
+      this.load();
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.eventQuery().trim() || null,
+        status: this.eventFilter() === 'ALL' ? null : this.eventFilter(),
+        sort:
+          this.sortOption() === 'reservationRequest.requestedDate,desc' ? null : this.sortOption(),
+        page: this.page(),
+        size: this.size() === 10 ? null : this.size(),
+      },
+      queryParamsHandling: 'merge',
+    });
   }
   cancel(): void {
     const event = this.selected();
@@ -1076,7 +1353,9 @@ export class AdminEventsComponent {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: (updated) => {
-          this.items.update((items) => items.map((item) => item.id === updated.id ? updated : item));
+          this.items.update((items) =>
+            items.map((item) => (item.id === updated.id ? updated : item)),
+          );
           this.selected.set(null);
           this.toast.show('Événement annulé.');
         },
@@ -1125,7 +1404,14 @@ export class AdminEventsComponent {
           </tbody>
         </table>
       </div>
-      <app-pagination [page]="page()" [size]="size()" [totalElements]="totalElements()" [totalPages]="totalPages()" (pageChange)="changePage($event)" (sizeChange)="changeSize($event)" />
+      <app-pagination
+        [page]="page()"
+        [size]="size()"
+        [totalElements]="totalElements()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+        (sizeChange)="changeSize($event)"
+      />
     }`,
   styles: [],
 })
@@ -1159,6 +1445,13 @@ export class AdminParticipationsComponent {
         error: (e) => this.error.set(mapApiError(e).message),
       });
   }
-  changePage(page: number): void { this.page.set(page); this.load(); }
-  changeSize(size: number): void { this.size.set(size); this.page.set(0); this.load(); }
+  changePage(page: number): void {
+    this.page.set(page);
+    this.load();
+  }
+  changeSize(size: number): void {
+    this.size.set(size);
+    this.page.set(0);
+    this.load();
+  }
 }

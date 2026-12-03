@@ -6,13 +6,30 @@ type BrandVariant = 'color' | 'white' | 'color-symbol' | 'white-symbol';
   selector: 'app-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.symbol]': "variant().includes('symbol')" },
-  template: `<img [src]="source()" [alt]="alternativeText()" />`,
-  styles: [`
-    :host{display:block;width:min(100%,220px);height:64px}
-    :host.symbol{width:48px;height:48px}
-    img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
-    :host.symbol img{object-position:center}
-  `],
+  template: `<img [src]="source()" [alt]="alternativeText" />`,
+  styles: [
+    `
+      :host {
+        display: block;
+        width: min(100%, 220px);
+        height: 64px;
+      }
+      :host.symbol {
+        width: 48px;
+        height: 48px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: left center;
+      }
+      :host.symbol img {
+        object-position: center;
+      }
+    `,
+  ],
 })
 export class BrandComponent {
   readonly variant = input<BrandVariant>('color');
@@ -25,7 +42,5 @@ export class BrandComponent {
     };
     return files[this.variant()];
   });
-  readonly alternativeText = computed(() =>
-    this.variant().includes('symbol') ? 'AIAC Events' : 'AIAC Events',
-  );
+  readonly alternativeText = 'AIAC Events';
 }

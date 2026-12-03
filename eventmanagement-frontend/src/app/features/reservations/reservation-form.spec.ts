@@ -16,11 +16,13 @@ describe('reservationTimeValidator', () => {
 
 describe('uniqueRoomTypes', () => {
   it('keeps only stable type labels without exposing room numbers', () => {
-    expect(uniqueRoomTypes([
-      { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
-      { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
-      { value: 'LABORATOIRE', label: 'Laboratoire' },
-    ])).toEqual([
+    expect(
+      uniqueRoomTypes([
+        { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
+        { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
+        { value: 'LABORATOIRE', label: 'Laboratoire' },
+      ]),
+    ).toEqual([
       { value: 'LABORATOIRE', label: 'Laboratoire' },
       { value: 'SALLE_INFORMATIQUE', label: 'Salle informatique' },
     ]);

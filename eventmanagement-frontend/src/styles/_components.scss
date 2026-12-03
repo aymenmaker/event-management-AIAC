@@ -1,0 +1,429 @@
+// ============================================================================
+// Shared component primitives (used across feature pages)
+// ============================================================================
+
+// ---- Surfaces --------------------------------------------------------------
+.card {
+  position: relative;
+  padding: 1.35rem;
+  background: var(--aiac-surface);
+  border: 1px solid var(--aiac-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    border-color var(--duration) ease;
+}
+
+.card:hover {
+  border-color: var(--aiac-border-strong);
+  box-shadow: var(--shadow);
+}
+
+// ---- Layout ---------------------------------------------------------------
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+  padding: 0.75rem;
+  background: var(--aiac-surface-glass);
+  border: 1px solid var(--aiac-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-xs);
+}
+
+.toolbar .form-control {
+  max-width: 360px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+// ---- Typography helpers ---------------------------------------------------
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--aiac-red);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--aiac-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin: 0;
+  color: var(--aiac-muted);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--aiac-accent);
+  font-weight: 750;
+  text-decoration: none;
+  transition: gap var(--duration) var(--ease-out);
+}
+
+.text-link:hover {
+  gap: 0.55rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// ---- Buttons --------------------------------------------------------------
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  isolation: isolate;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    background-color var(--duration) ease,
+    border-color var(--duration) ease,
+    color var(--duration) ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-primary {
+  color: #fff;
+  background: var(--brand-gradient);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.15) inset,
+    0 6px 16px rgba(18, 63, 115, 0.28);
+}
+
+// Sweeping shine on hover
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-gradient-hover);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.15) inset,
+    0 10px 24px rgba(18, 63, 115, 0.36);
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.btn-secondary {
+  color: var(--aiac-accent);
+  background: var(--aiac-surface);
+  border-color: var(--aiac-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--aiac-border-strong);
+  background: var(--aiac-light-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-danger {
+  color: #fff;
+  background: linear-gradient(135deg, #d73a2a, #b42318);
+  box-shadow: 0 6px 16px rgba(180, 35, 24, 0.25);
+}
+
+.btn-danger:hover:not(:disabled) {
+  box-shadow: 0 10px 24px rgba(180, 35, 24, 0.35);
+}
+
+.btn-ghost {
+  color: var(--aiac-accent);
+  background: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--aiac-light-blue);
+}
+
+// ---- Forms ----------------------------------------------------------------
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  color: var(--aiac-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+  color: var(--aiac-text);
+  background: var(--aiac-surface);
+  border: 1px solid var(--aiac-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration) ease,
+    box-shadow var(--duration) ease,
+    background-color var(--duration) ease;
+}
+
+.form-control::placeholder {
+  color: color-mix(in srgb, var(--aiac-muted) 75%, transparent);
+}
+
+.form-control:hover {
+  border-color: var(--aiac-border-strong);
+}
+
+.form-control:focus {
+  outline: 0;
+  border-color: var(--aiac-sky);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aiac-sky) 16%, transparent);
+}
+
+.form-control.ng-invalid.ng-touched {
+  border-color: var(--tone-danger-fg);
+}
+
+select.form-control {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23627089' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+}
+
+textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--aiac-blue);
+}
+
+.field-error,
+.error-text {
+  color: var(--tone-danger-fg);
+  font-size: 0.84rem;
+  animation: shake 0.35s var(--ease-out);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+// ---- Tables ---------------------------------------------------------------
+.table-wrap {
+  overflow: auto;
+  background: var(--aiac-surface);
+  border: 1px solid var(--aiac-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--aiac-border);
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--aiac-muted);
+  background: var(--aiac-surface-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.data-table tbody tr {
+  transition: background-color var(--duration-fast) ease;
+  animation: row-in 0.4s var(--ease-out) both;
+}
+
+.data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--aiac-light-blue) 55%, transparent);
+}
+
+.data-table td {
+  font-size: 0.9rem;
+}
+
+// Compact, single-line actions inside table rows
+.data-table .actions {
+  flex-wrap: nowrap;
+}
+
+.data-table .btn {
+  min-height: 36px;
+  padding: 0.42rem 0.8rem;
+  font-size: 0.8rem;
+  border-radius: 9px;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+@for $i from 1 through 12 {
+  .data-table tbody tr:nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 30}ms;
+  }
+}
+
+// ---- Feedback -------------------------------------------------------------
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--aiac-skeleton) 25%,
+    var(--aiac-skeleton-shine) 50%,
+    var(--aiac-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+// ---- Responsive -----------------------------------------------------------
+@media (max-width: 900px) {
+  .grid-4,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .actions .btn {
+    flex: 1;
+    width: auto;
+  }
+
+  .toolbar .form-control {
+    max-width: none;
+  }
+
+  .page-content {
+    padding: 1rem !important;
+  }
+}

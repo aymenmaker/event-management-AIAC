@@ -49,7 +49,7 @@ describe('MemberEventsComponent', () => {
 
   it('excludes the organizer event and shows Participate for another member event', () => {
     const component = fixture.componentInstance;
-    expect(component.available().map(item => item.id)).toEqual([otherEvent.id]);
+    expect(component.available().map((item) => item.id)).toEqual([otherEvent.id]);
     expect(component.isOrganizer(nadiasEvent)).toBe(true);
     expect(component.canParticipate(nadiasEvent)).toBe(false);
     expect(component.canParticipate(otherEvent)).toBe(true);
@@ -68,18 +68,23 @@ describe('MemberEventsComponent', () => {
   });
 
   it('displays the backend organizer conflict message', () => {
-    participationApi.participate.mockReturnValue(throwError(() => new HttpErrorResponse({
-      status: 409,
-      error: {
-        timestamp: '2026-08-01T12:00:00',
-        status: 409,
-        error: 'Conflict',
-        code: 'EVENT_ORGANIZER_CANNOT_PARTICIPATE',
-        message: 'Vous ne pouvez pas participer à un événement que vous organisez',
-        path: '/api/participations/events/11',
-        fieldErrors: {},
-      },
-    })));
+    participationApi.participate.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: {
+              timestamp: '2026-08-01T12:00:00',
+              status: 409,
+              error: 'Conflict',
+              code: 'EVENT_ORGANIZER_CANNOT_PARTICIPATE',
+              message: 'Vous ne pouvez pas participer à un événement que vous organisez',
+              path: '/api/participations/events/11',
+              fieldErrors: {},
+            },
+          }),
+      ),
+    );
 
     fixture.componentInstance.join(otherEvent);
 
@@ -103,7 +108,9 @@ describe('MemberMyEventsComponent', () => {
     const myEventsFixture = TestBed.createComponent(MemberMyEventsComponent);
     myEventsFixture.detectChanges();
 
-    expect(myEventsFixture.componentInstance.mine().map(item => item.id)).toEqual([nadiasEvent.id]);
+    expect(myEventsFixture.componentInstance.mine().map((item) => item.id)).toEqual([
+      nadiasEvent.id,
+    ]);
     expect(myEventsFixture.nativeElement.textContent).toContain(nadiasEvent.title);
     expect(myEventsFixture.nativeElement.textContent).not.toContain(otherEvent.title);
     expect(myEventsFixture.nativeElement.textContent).toContain('Voir les 5 inscrits');

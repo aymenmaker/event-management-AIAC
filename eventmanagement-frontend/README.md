@@ -1,59 +1,38 @@
-# EventmanagementFrontend
+# AIAC Events — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.19.
+SPA Angular 21 de la plateforme AIAC Events.
 
-## Development server
-
-To start a local development server, run:
+## Commandes
 
 ```bash
-ng serve
+npm ci                                   # installer les dépendances
+npm start                                # serveur de développement (http://localhost:4200)
+npx ng test --watch=false                # tests unitaires (Vitest)
+npx ng build                             # build de production (dist/)
+npx prettier --check "src/**/*.{ts,scss,html}"
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+En développement, l’API est attendue sur `http://localhost:8080/api` (`src/environments/environment.development.ts`).
+En production, elle est servie sur la même origine via `/api` (voir `nginx.conf`).
 
-## Code scaffolding
+## Organisation
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+src/
+├── styles/                 design system global
+│   ├── _tokens.scss        couleurs, ombres, rayons, mouvements (thèmes clair et sombre)
+│   ├── _base.scss          reset et typographie
+│   ├── _components.scss    boutons, formulaires, tableaux, cartes
+│   └── _animations.scss    keyframes et animations globales (respecte prefers-reduced-motion)
+└── app/
+    ├── core/               authentification, intercepteur, gardes, services API, thème, layout
+    ├── features/           pages (auth, member, admin, reservations, errors)
+    └── shared/             composants et directives réutilisables
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Conventions
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Composants **standalone**, état local en **signals**, détection `OnPush`.
+- Couleurs uniquement via les jetons (`var(--aiac-surface)`, `var(--tone-success-fg)`…) pour que le thème sombre fonctionne partout.
+- Les animations d’entrée des grilles (`.events-grid`, `.kpi-grid`, `.stagger`…) sont appliquées globalement par `_animations.scss`.
+- Le formatage est assuré par Prettier (vérifié en CI).

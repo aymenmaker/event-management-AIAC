@@ -1,0 +1,168 @@
+// ============================================================================
+// Motion system
+// ----------------------------------------------------------------------------
+// Keyframes plus global, opt-out motion for recurring UI patterns: route
+// entrance, staggered card grids, overlays and dialogs. Everything collapses
+// to instant transitions for users who prefer reduced motion.
+// ============================================================================
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---- Route entrance -------------------------------------------------------
+.page-content > :not(router-outlet) {
+  display: block;
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+
+// ---- Staggered grids --------------------------------------------------------
+$stagger-grids:
+  '.action-grid', '.events-grid', '.event-grid', '.request-cards', '.kpi-grid',
+  '.participation-grid', '.reservation-grid', '.dashboard-grid', '.room-summary', '.stagger';
+
+@each $grid in $stagger-grids {
+  #{$grid} > * {
+    animation: rise-in 0.55s var(--ease-out) both;
+  }
+
+  @for $i from 1 through 12 {
+    #{$grid} > :nth-child(#{$i}) {
+      animation-delay: #{60 + ($i - 1) * 55}ms;
+    }
+  }
+}
+
+// ---- Overlays & dialogs -----------------------------------------------------
+.backdrop,
+.decision-backdrop,
+.detail-backdrop {
+  backdrop-filter: blur(6px) saturate(120%);
+  animation: fade-in var(--duration) ease both;
+}
+
+.modal,
+.dialog,
+.decision-panel {
+  border: 1px solid var(--aiac-border);
+  box-shadow: var(--shadow-lg);
+  animation: dialog-in 0.34s var(--ease-out) both;
+}
+
+.event-detail {
+  animation: slide-in-right 0.38s var(--ease-out) both;
+}
+
+// ---- Accessibility ----------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

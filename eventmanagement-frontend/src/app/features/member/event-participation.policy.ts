@@ -4,14 +4,23 @@ export function isOrganizer(event: Event, currentUserId: number | null | undefin
   return currentUserId != null && event.organizerId === currentUserId;
 }
 
-export function availableEvents(events: Event[], currentUserId: number | null | undefined): Event[] {
-  return events.filter(event => event.status === 'CONFIRMED'
-    && event.temporalStatus === 'UPCOMING'
-    && !isOrganizer(event, currentUserId));
+export function availableEvents(
+  events: Event[],
+  currentUserId: number | null | undefined,
+): Event[] {
+  return events.filter(
+    (event) =>
+      event.status === 'CONFIRMED' &&
+      event.temporalStatus === 'UPCOMING' &&
+      !isOrganizer(event, currentUserId),
+  );
 }
 
-export function organizedEvents(events: Event[], currentUserId: number | null | undefined): Event[] {
-  return events.filter(event => isOrganizer(event, currentUserId));
+export function organizedEvents(
+  events: Event[],
+  currentUserId: number | null | undefined,
+): Event[] {
+  return events.filter((event) => isOrganizer(event, currentUserId));
 }
 
 export function canParticipate(
@@ -20,11 +29,13 @@ export function canParticipate(
   joinedEventIds: ReadonlySet<number>,
   busyEventId: number | null,
 ): boolean {
-  return event.status === 'CONFIRMED'
-    && event.temporalStatus === 'UPCOMING'
-    && !isOrganizer(event, currentUserId)
-    && !joinedEventIds.has(event.id)
-    && busyEventId === null;
+  return (
+    event.status === 'CONFIRMED' &&
+    event.temporalStatus === 'UPCOMING' &&
+    !isOrganizer(event, currentUserId) &&
+    !joinedEventIds.has(event.id) &&
+    busyEventId === null
+  );
 }
 
 export function canCancel(event: Event): boolean {

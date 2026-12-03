@@ -1,0 +1,225 @@
+<div class="shell">
+  <aside
+    class="sidebar"
+    [class.open]="menuOpen()"
+    [class.reduced]="sidebarReduced()"
+    [attr.aria-label]="isAdmin() ? 'Navigation administrateur' : 'Navigation utilisateur'"
+  >
+    <div class="side-pattern" aria-hidden="true"></div>
+    <div class="side-head">
+      <app-brand [variant]="sidebarReduced() ? 'white-symbol' : 'white'" />
+      <button class="close" (click)="menuOpen.set(false)" aria-label="Fermer le menu">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <button
+      class="reduce"
+      (click)="toggleSidebar()"
+      [attr.aria-label]="
+        sidebarReduced() ? 'Agrandir la barre latérale' : 'Réduire la barre latérale'
+      "
+    >
+      <span aria-hidden="true">‹</span>
+    </button>
+
+    <nav aria-label="Navigation principale">
+      @for (group of navGroups(); track group.label ?? 'main') {
+        @if (group.label) {
+          <span class="nav-group">{{ group.label }}</span>
+        }
+        @for (item of group.items; track item.link) {
+          @if (item.roomsMenu) {
+            <div
+              class="rooms-nav"
+              (mouseenter)="roomSubmenuOpen.set(true)"
+              (mouseleave)="roomSubmenuOpen.set(false)"
+              (focusin)="roomSubmenuOpen.set(true)"
+              (focusout)="closeRoomsOnFocusOut($event)"
+              (keydown.escape)="closeRoomsMenu($event)"
+            >
+              <div class="rooms-entry">
+                <a
+                  class="nav-link rooms-main-link"
+                  [class.active]="roomsRouteActive()"
+                  [routerLink]="item.link"
+                  [queryParams]="{}"
+                  [attr.title]="sidebarReduced() ? item.label : null"
+                  (click)="closeNavigation()"
+                >
+                  <app-icon [name]="item.icon" /><span class="nav-label">{{ item.label }}</span>
+                </a>
+                <button
+                  type="button"
+                  class="rooms-toggle"
+                  [attr.aria-expanded]="roomSubmenuOpen()"
+                  aria-haspopup="menu"
+                  aria-controls="admin-rooms-menu"
+                  [attr.aria-label]="
+                    roomSubmenuOpen()
+                      ? 'Masquer le sous-menu Salles'
+                      : 'Afficher le sous-menu Salles'
+                  "
+                  (click)="roomSubmenuOpen.update((open) => !open)"
+                >
+                  <span class="chevron" aria-hidden="true">›</span>
+                </button>
+              </div>
+              @if (roomSubmenuOpen()) {
+                <div
+                  id="admin-rooms-menu"
+                  class="rooms-submenu"
+                  role="menu"
+                  aria-label="Salles disponibles"
+                >
+                  <a
+                    role="menuitem"
+                    routerLink="/admin/rooms"
+                    [queryParams]="{}"
+                    (click)="closeNavigation()"
+                    >Toutes les salles</a
+                  >
+                  @if (roomsMenuLoading()) {
+                    <span class="room-menu-state">Chargement des salles…</span>
+                  } @else if (!roomMenuGroups().length) {
+                    <span class="room-menu-state">Aucune salle active</span>
+                  }
+                  @for (group of roomMenuGroups(); track group.value) {
+                    <div class="room-menu-group" role="group" [attr.aria-label]="group.label">
+                      <a
+                        class="room-type-link"
+                        role="menuitem"
+                        routerLink="/admin/rooms"
+                        [queryParams]="{ type: group.value, page: 0 }"
+                        (click)="closeNavigation()"
+                        >{{ group.label }}</a
+                      >
+                      @for (room of group.rooms; track room.id) {
+                        <a
+                          class="room-number-link"
+                          role="menuitem"
+                          routerLink="/admin/rooms"
+                          [queryParams]="{ room: room.number, page: 0 }"
+                          (click)="closeNavigation()"
+                          >{{ room.number }}</a
+                        >
+                      }
+                      @if (group.remaining > 0) {
+                        <a
+                          class="room-more-link"
+                          role="menuitem"
+                          routerLink="/admin/rooms"
+                          [queryParams]="{ type: group.value, page: 0 }"
+                          (click)="closeNavigation()"
+                          >+ {{ group.remaining }} autres</a
+                        >
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <a
+              class="nav-link"
+              [routerLink]="item.link"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              [attr.title]="sidebarReduced() ? item.label : null"
+              (click)="menuOpen.set(false)"
+            >
+              <app-icon [name]="item.icon" /><span class="nav-label">{{ item.label }}</span>
+            </a>
+          }
+        }
+      }
+    </nav>
+
+    <div class="side-foot">
+      <span class="foot-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="foot-copy">
+        <span>{{ isAdmin() ? 'Espace administration' : 'Espace utilisateur' }}</span>
+        <small>AIAC Events</small>
+      </div>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button class="overlay" (click)="menuOpen.set(false)" aria-label="Fermer le menu"></button>
+  }
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="menu" (click)="menuOpen.set(true)" aria-label="Ouvrir le menu">
+          <app-icon name="menu" />
+        </button>
+        <app-brand
+          class="topbar-symbol"
+          [variant]="theme.isDark() ? 'white-symbol' : 'color-symbol'"
+        />
+        <div class="page-name">
+          <span class="route-line"></span>
+          <div>
+            <small>{{ isAdmin() ? 'Administration' : 'Mon espace' }}</small>
+            @for (title of [pageTitle()]; track title) {
+              <strong class="page-title">{{ title }}</strong>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-end">
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.isDark() ? 'Activer le thème clair' : 'Activer le thème sombre'"
+          [attr.title]="theme.isDark() ? 'Thème clair' : 'Thème sombre'"
+        >
+          <span class="theme-icon" [class.dark]="theme.isDark()">
+            <app-icon name="sun" class="sun" />
+            <app-icon name="moon" class="moon" />
+          </span>
+        </button>
+
+        <div class="user-wrap">
+          <button
+            class="user-trigger"
+            (click)="userMenuOpen.update((value) => !value)"
+            [attr.aria-expanded]="userMenuOpen()"
+            aria-haspopup="menu"
+            aria-label="Ouvrir le menu utilisateur"
+          >
+            <span class="avatar">{{ initials() }}</span>
+            <span class="user-copy">
+              <strong>{{ auth.user()?.fullName }}</strong>
+              <small>{{ profileLabel() }}</small>
+            </span>
+            <app-icon name="chevron-down" class="caret" [class.open]="userMenuOpen()" />
+          </button>
+          @if (userMenuOpen()) {
+            <div class="user-menu" role="menu">
+              <div class="user-card">
+                <span class="avatar large">{{ initials() }}</span>
+                <div>
+                  <strong>{{ auth.user()?.fullName }}</strong>
+                  <small>{{ auth.user()?.email }}</small>
+                  <small class="role">{{ profileLabel() }}</small>
+                </div>
+              </div>
+              <button role="menuitem" class="menu-item" (click)="theme.toggle()">
+                <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
+                {{ theme.isDark() ? 'Thème clair' : 'Thème sombre' }}
+              </button>
+              <button role="menuitem" class="menu-item danger" (click)="auth.logout()">
+                <app-icon name="logout" />Déconnexion
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>

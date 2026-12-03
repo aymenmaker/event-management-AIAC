@@ -122,7 +122,12 @@ function todayLocal(): string {
       <aside class="card availability">
         <span class="eyebrow">Demandeur</span>
         <h2>{{ auth.user()?.fullName }}</h2>
-        <dl><div><dt>Fonction</dt><dd>{{ requesterLabel() }}</dd></div></dl>
+        <dl>
+          <div>
+            <dt>Fonction</dt>
+            <dd>{{ requesterLabel() }}</dd>
+          </div>
+        </dl>
         <hr />
         <span class="eyebrow">Attribution</span>
         <h2>Salle exacte</h2>
@@ -152,8 +157,8 @@ function todayLocal(): string {
       .api-error {
         padding: 0.75rem;
         border-radius: 10px;
-        background: #fff0ed;
-        color: var(--aiac-danger);
+        background: var(--tone-danger-bg);
+        color: var(--tone-danger-fg);
       }
       .availability {
         position: sticky;
@@ -163,7 +168,25 @@ function todayLocal(): string {
         font-size: 1.25rem;
         margin: 0.2rem 0 1rem;
       }
-      .availability dl{margin:0 0 1rem}.availability dl div{display:flex;justify-content:space-between}.availability dt{color:var(--aiac-muted)}.availability dd{margin:0;font-weight:750}.availability hr{border:0;border-top:1px solid var(--aiac-border);margin:1rem 0}
+      .availability dl {
+        margin: 0 0 1rem;
+      }
+      .availability dl div {
+        display: flex;
+        justify-content: space-between;
+      }
+      .availability dt {
+        color: var(--aiac-muted);
+      }
+      .availability dd {
+        margin: 0;
+        font-weight: 750;
+      }
+      .availability hr {
+        border: 0;
+        border-top: 1px solid var(--aiac-border);
+        margin: 1rem 0;
+      }
       @media (max-width: 850px) {
         .form-layout {
           grid-template-columns: 1fr;
@@ -205,12 +228,10 @@ export class ReservationFormComponent {
     { validators: reservationTimeValidator },
   );
   constructor() {
-    this.roomsApi
-      .types()
-      .subscribe({
-        next: (types) => this.roomTypes.set(uniqueRoomTypes(types)),
-        error: (e) => this.apiError.set(mapApiError(e).message),
-      });
+    this.roomsApi.types().subscribe({
+      next: (types) => this.roomTypes.set(uniqueRoomTypes(types)),
+      error: (e) => this.apiError.set(mapApiError(e).message),
+    });
     this.form.valueChanges.subscribe(() => this.serverFields.set({}));
   }
   invalid(field: keyof typeof this.form.controls): boolean {

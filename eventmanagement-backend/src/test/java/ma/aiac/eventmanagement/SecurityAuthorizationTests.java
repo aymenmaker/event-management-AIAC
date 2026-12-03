@@ -85,4 +85,25 @@ class SecurityAuthorizationTests {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void healthProbeIsPublic() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    void openApiDocumentIsPublicAndDescribesBearerAuth() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("AIAC Events API"))
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"));
+    }
+
+    @Test
+    void sensitiveActuatorEndpointsAreNotExposed() throws Exception {
+        mockMvc.perform(get("/actuator/env").with(user("admin@aiac.ma").roles("ADMIN")))
+                .andExpect(status().isNotFound());
+    }
 }

@@ -1,0 +1,131 @@
+// ============================================================================
+// Design tokens
+// ----------------------------------------------------------------------------
+// Brand colours are constant; every surface/text/tone token is theme-aware.
+// Light theme is the default. Dark theme applies when the user chooses it
+// ([data-theme="dark"]) or when the OS prefers it and no explicit choice exists.
+// ============================================================================
+
+@mixin light-theme {
+  color-scheme: light;
+
+  --aiac-background: #f3f6fa;
+  --aiac-surface: #ffffff;
+  --aiac-surface-2: #f8fafc;
+  --aiac-surface-glass: rgba(255, 255, 255, 0.78);
+  --aiac-text: #142033;
+  --aiac-heading: #0b1f3a;
+  --aiac-muted: #627089;
+  --aiac-border: #e1e7ef;
+  --aiac-border-strong: #b6cde3;
+  --aiac-blue: #123f73;
+  --aiac-accent: #1d5fa3;
+  --aiac-light-blue: #eaf3fb;
+  --aiac-skeleton: #edf1f6;
+  --aiac-skeleton-shine: #f8fafc;
+  --aiac-red-text: #a5162d;
+
+  --tone-success-bg: #e6f6ee;
+  --tone-success-fg: #127044;
+  --tone-danger-bg: #fdecea;
+  --tone-danger-fg: #b42318;
+  --tone-warning-bg: #fff4d6;
+  --tone-warning-fg: #8a5600;
+  --tone-info-bg: #eaf3fb;
+  --tone-info-fg: #1d5fa3;
+  --tone-neutral-bg: #edf1f5;
+  --tone-neutral-fg: #556274;
+
+  --shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.05);
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.04), 0 4px 14px rgba(11, 31, 58, 0.05);
+  --shadow: 0 2px 6px rgba(11, 31, 58, 0.04), 0 12px 32px rgba(11, 31, 58, 0.07);
+  --shadow-lg: 0 10px 24px rgba(11, 31, 58, 0.08), 0 30px 70px rgba(11, 31, 58, 0.14);
+  --page-glow-1: rgba(45, 119, 184, 0.09);
+  --page-glow-2: rgba(199, 31, 55, 0.05);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --aiac-background: #080f1c;
+  --aiac-surface: #0f1a2b;
+  --aiac-surface-2: #132036;
+  --aiac-surface-glass: rgba(12, 22, 38, 0.72);
+  --aiac-text: #dbe4f0;
+  --aiac-heading: #f2f6fb;
+  --aiac-muted: #8d9bb2;
+  --aiac-border: #1f2e45;
+  --aiac-border-strong: #33507a;
+  --aiac-blue: #3d84c9;
+  --aiac-accent: #7cb6ee;
+  --aiac-light-blue: rgba(77, 150, 220, 0.14);
+  --aiac-skeleton: #16243a;
+  --aiac-skeleton-shine: #1e3050;
+  --aiac-red-text: #ff8a9b;
+
+  --tone-success-bg: rgba(46, 196, 125, 0.14);
+  --tone-success-fg: #6fe0a8;
+  --tone-danger-bg: rgba(255, 99, 99, 0.14);
+  --tone-danger-fg: #ff9a92;
+  --tone-warning-bg: rgba(255, 190, 70, 0.14);
+  --tone-warning-fg: #ffcf73;
+  --tone-info-bg: rgba(77, 150, 220, 0.16);
+  --tone-info-fg: #8cc2f5;
+  --tone-neutral-bg: rgba(141, 155, 178, 0.14);
+  --tone-neutral-fg: #aab6c8;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.4), 0 30px 70px rgba(0, 0, 0, 0.5);
+  --page-glow-1: rgba(61, 132, 201, 0.12);
+  --page-glow-2: rgba(199, 31, 55, 0.06);
+}
+
+:root {
+  // Brand (theme-independent)
+  --aiac-navy: #0b1f3a;
+  --aiac-navy-deep: #06142a;
+  --aiac-sky: #2d77b8;
+  --aiac-red: #c71f37;
+  --aiac-gold: #c7a44a;
+  --aiac-white: #fff;
+  --aiac-green: #16764a;
+  --aiac-danger: #c4321f;
+  --aiac-success: #16804e;
+  --aiac-warning: #b87503;
+  --brand-gradient: linear-gradient(135deg, #1a5797 0%, #123f73 55%, #0e3260 100%);
+  --brand-gradient-hover: linear-gradient(135deg, #2068b3 0%, #164a86 55%, #113a70 100%);
+  --sky-gradient: linear-gradient(90deg, #1d5fa3, #2d77b8 55%, #5aa6e6);
+
+  // Shape
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  // Motion
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 140ms;
+  --duration: 220ms;
+  --duration-slow: 480ms;
+
+  // Typography
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  @include light-theme;
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}

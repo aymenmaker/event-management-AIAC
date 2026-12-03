@@ -37,7 +37,10 @@ describe('MemberReservationsComponent', () => {
       imports: [MemberReservationsComponent],
       providers: [
         provideRouter([]),
-        { provide: ReservationService, useValue: { mine: () => of([pending, approved, rejected]) } },
+        {
+          provide: ReservationService,
+          useValue: { mine: () => of([pending, approved, rejected]) },
+        },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(MemberReservationsComponent);

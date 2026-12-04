@@ -7,9 +7,9 @@ Les membres demandent une salle pour un événement, l’administration attribue
 | | |
 |---|---|
 | **Frontend** | Angular 21 (standalone, signals, OnPush), SCSS design system, thème clair/sombre |
-| **Backend** | Spring Boot 4.1, Java 21, Spring Security + JWT, JPA/Hibernate, Flyway |
+| **Backend** | Spring Boot 4.1, Java 21 (LTS, also builds on JDK 25), Spring Security + JWT, JPA/Hibernate, Flyway |
 | **Base de données** | MySQL 8 (H2 en mémoire pour les tests) |
-| **Qualité** | 118 tests backend, 56 tests frontend, CI GitHub Actions |
+| **Qualité** | 126 tests backend, 58 tests frontend, CI GitHub Actions |
 | **Exploitation** | Docker multi-stage, Actuator (health probes), OpenAPI/Swagger, corrélation des requêtes |
 
 ## Démarrage rapide (Docker)
@@ -21,7 +21,7 @@ docker compose up --build
 
 - Application : <http://localhost:4200>
 - API : <http://localhost:8080/api>
-- Documentation interactive de l’API : <http://localhost:8080/swagger-ui.html>
+- Documentation interactive de l’API : <http://localhost:8080/swagger-ui.html> (avec `API_DOCS_ENABLED=true` dans `.env`)
 - Santé : <http://localhost:8080/actuator/health>
 
 L’administrateur initial est créé à partir de `ADMIN_BOOTSTRAP_*` dans `.env` (désactivez-le ensuite).

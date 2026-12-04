@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'fr-FR' },
     provideAppInitializer(() => {
       const auth = inject(AuthService);
-      return auth.authenticated()
+      return auth.isAuthenticated()
         ? firstValueFrom(auth.refreshUser()).catch(() => undefined)
         : Promise.resolve();
     }),

@@ -25,6 +25,12 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
+    /**
+     * Hash compared against when the email is unknown, so that a login attempt
+     * costs one BCrypt verification whether or not the account exists. Without
+     * it, response time reveals which emails are registered.
+     */
+    private final String unknownUserHash;
 
     public AuthService(
             UserRepository userRepository,
@@ -36,6 +42,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
+        this.unknownUserHash = passwordEncoder.encode("unknown-user-timing-equalizer");
     }
 
     @Transactional
@@ -62,10 +69,11 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         String email = TextNormalizer.email(request.email());
-        User user = userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(this::invalidCredentials);
+        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        String hash = user == null ? unknownUserHash : user.getPasswordHash();
+        boolean passwordMatches = passwordEncoder.matches(request.password(), hash);
 
-        if (!user.isEnabled() || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (user == null || !user.isEnabled() || !passwordMatches) {
             throw invalidCredentials();
         }
         return authenticatedResponse(user);

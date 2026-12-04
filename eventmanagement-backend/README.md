@@ -49,7 +49,7 @@ Cette organisation évite les contrôleurs trop longs, les services qui font tou
 
 ## 3. Prérequis
 
-- Java 21
+- Java 21 (LTS, also builds on JDK 25)
 - MySQL
 - Git
 - IntelliJ IDEA ou VS Code
@@ -67,7 +67,7 @@ COLLATE utf8mb4_unicode_ci;
 Dans le terminal ouvert à la racine du projet, là où se trouve `pom.xml` :
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\aymen\.jdks\temurin-21.0.11"
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.5.0.2"
 
 $env:DB_URL = "jdbc:mysql://localhost:3306/event_management_db"
 $env:DB_USERNAME = "root"

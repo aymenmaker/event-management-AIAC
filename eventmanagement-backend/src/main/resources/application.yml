@@ -2,6 +2,10 @@ spring:
   application:
     name: eventmanagement
 
+  # Local dev: read KEY=VALUE pairs from ./.env if present (real environment variables still win).
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/event_management_db}
     username: ${DB_USERNAME:root}
@@ -36,6 +40,13 @@ spring:
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
+
+  task:
+    execution:
+      shutdown:
+        # Let queued notification emails finish sending on graceful shutdown.
+        await-termination: true
+        await-termination-period: 15s
 
   lifecycle:
     timeout-per-shutdown-phase: 20s

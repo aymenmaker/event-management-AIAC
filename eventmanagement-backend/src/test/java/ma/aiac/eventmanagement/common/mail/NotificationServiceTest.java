@@ -233,6 +233,35 @@ class NotificationServiceTest {
         assertDoesNotThrow(() -> service.reservationCreated(reservation));
     }
 
+    @Test void mailIsHandedToExecutorInsteadOfBlockingTheCaller() {
+        List<Runnable> queued = new java.util.ArrayList<>();
+        NotificationService async = new NotificationService(
+                gateway,
+                new MailProperties(false, "no-reply@aiac.test", "admin@aiac.test", ""),
+                new MailTemplateService(),
+                queued::add
+        );
+
+        async.reservationCreated(reservation);
+
+        verifyNoInteractions(gateway);
+        assertEquals(1, queued.size());
+        queued.getFirst().run();
+        verify(gateway).send(any(MailMessage.class));
+    }
+
+    @Test void rejectedExecutorNeverEscapesToBusinessOperation() {
+        NotificationService saturated = new NotificationService(
+                gateway,
+                new MailProperties(false, "no-reply@aiac.test", "admin@aiac.test", ""),
+                new MailTemplateService(),
+                task -> { throw new java.util.concurrent.RejectedExecutionException("full"); }
+        );
+
+        assertDoesNotThrow(() -> saturated.reservationCreated(reservation));
+        verifyNoInteractions(gateway);
+    }
+
     @Test void missingAdminAddressSkipsCreationNotification() {
         NotificationService withoutAdmin = new NotificationService(
                 gateway,

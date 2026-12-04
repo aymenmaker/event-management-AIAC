@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -132,7 +133,12 @@ export class AppShellComponent {
       });
     }
     this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        // Router events never complete: without this, every login re-creates the
+        // shell and leaks one more subscription.
+        takeUntilDestroyed(),
+      )
       .subscribe(() => {
         this.pageTitle.set(this.deepestTitle(this.router.routerState.snapshot.root));
         this.menuOpen.set(false);

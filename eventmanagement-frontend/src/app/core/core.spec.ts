@@ -130,6 +130,45 @@ describe('route guards', () => {
   });
 });
 
+describe('session expiry', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    localStorage.setItem(
+      'aiac.auth',
+      JSON.stringify({ token: 'token', user, expiresAt: Date.now() + 60000 }),
+    );
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('ends the session and returns to login when the token expires', () => {
+    const auth = TestBed.inject(AuthService);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(auth.authenticated()).toBe(true);
+
+    vi.advanceTimersByTime(60000);
+
+    expect(auth.authenticated()).toBe(false);
+    expect(localStorage.getItem('aiac.auth')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { reason: 'expired' } });
+  });
+
+  it('authGuard rejects a session that expired while the timer was delayed', () => {
+    const auth = TestBed.inject(AuthService);
+    expect(auth.authenticated()).toBe(true);
+    // Move the clock without running timers, as after the device wakes from sleep.
+    vi.setSystemTime(Date.now() + 61000);
+
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard({} as never, { url: '/member/dashboard' } as never),
+    );
+
+    expect(result).toBeInstanceOf(UrlTree);
+    expect(auth.authenticated()).toBe(false);
+  });
+});
+
 describe('landing guard', () => {
   function destination(storedUser?: User): string {
     localStorage.clear();

@@ -22,6 +22,11 @@ import { PageHeaderComponent, ViewStateComponent } from '../../../shared/compone
 
 type UserStatusFilter = '' | 'ACTIVE' | 'INACTIVE';
 
+/** Mirrors the backend rule: BCrypt hashes at most 72 bytes of UTF-8. */
+function isAcceptablePassword(password: string): boolean {
+  return [...password].length >= 8 && new TextEncoder().encode(password).length <= 72;
+}
+
 @Component({
   selector: 'app-admin-users',
   imports: [
@@ -246,7 +251,9 @@ type UserStatusFilter = '' | 'ACTIVE' | 'INACTIVE';
                     autocomplete="new-password"
                   />
                   @if (passwordInvalid()) {
-                    <small class="field-error">8 caractères minimum.</small>
+                    <small class="field-error"
+                      >Entre 8 caractères et 72 octets (les accents comptent double).</small
+                    >
                   }
                 </label>
                 <label class="form-field"
@@ -589,7 +596,8 @@ export class AdminUsersComponent {
       this.form.controls.lastName.invalid ||
       this.form.controls.email.invalid ||
       ((!current || current.role === 'MEMBER') && !value.requesterType) ||
-      (!current && (value.password.length < 8 || value.password !== value.passwordConfirmation))
+      (!current &&
+        (!isAcceptablePassword(value.password) || value.password !== value.passwordConfirmation))
     )
       return;
     this.saving.set(true);
@@ -642,7 +650,10 @@ export class AdminUsersComponent {
     return this.form.controls.requesterType.touched && !this.form.controls.requesterType.value;
   }
   passwordInvalid(): boolean {
-    return this.form.controls.password.touched && this.form.controls.password.value.length < 8;
+    return (
+      this.form.controls.password.touched &&
+      !isAcceptablePassword(this.form.controls.password.value)
+    );
   }
   confirmationInvalid(): boolean {
     return (

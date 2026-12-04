@@ -1,6 +1,7 @@
 package ma.aiac.eventmanagement.common.bootstrap;
 
 import ma.aiac.eventmanagement.common.util.TextNormalizer;
+import ma.aiac.eventmanagement.common.validation.BcryptPasswordValidator;
 import ma.aiac.eventmanagement.user.Role;
 import ma.aiac.eventmanagement.user.User;
 import ma.aiac.eventmanagement.user.UserRepository;
@@ -63,6 +64,11 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         if (properties.password() == null || properties.password().length() < 12) {
             throw new IllegalStateException(
                     "ADMIN_BOOTSTRAP_PASSWORD doit contenir au moins 12 caractères"
+            );
+        }
+        if (!BcryptPasswordValidator.isValid(properties.password())) {
+            throw new IllegalStateException(
+                    "ADMIN_BOOTSTRAP_PASSWORD ne doit pas dépasser 72 octets (limite BCrypt)"
             );
         }
     }

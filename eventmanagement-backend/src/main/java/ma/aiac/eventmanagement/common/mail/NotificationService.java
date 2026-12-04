@@ -6,6 +6,8 @@ import ma.aiac.eventmanagement.reservation.ReservationStatus;
 import ma.aiac.eventmanagement.user.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -13,6 +15,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 
 @Service
 public class NotificationService {
@@ -20,15 +24,33 @@ public class NotificationService {
     private final MailGateway mailGateway;
     private final MailProperties properties;
     private final MailTemplateService templates;
+    private final Executor mailExecutor;
 
+    /** Sends synchronously on the calling thread (used by unit tests). */
     public NotificationService(
             MailGateway mailGateway,
             MailProperties properties,
             MailTemplateService templates
     ) {
+        this(mailGateway, properties, templates, Runnable::run);
+    }
+
+    /**
+     * Mails are handed to the application task executor once the transaction commits,
+     * so a slow or unreachable SMTP server never delays the HTTP response (an event
+     * cancellation can notify every participant).
+     */
+    @Autowired
+    public NotificationService(
+            MailGateway mailGateway,
+            MailProperties properties,
+            MailTemplateService templates,
+            @Qualifier("applicationTaskExecutor") Executor mailExecutor
+    ) {
         this.mailGateway = mailGateway;
         this.properties = properties;
         this.templates = templates;
+        this.mailExecutor = mailExecutor;
     }
 
     public void reservationCreated(ReservationRequest reservation) {
@@ -91,10 +113,18 @@ public class NotificationService {
     }
 
     private void dispatchAfterCommit(MailMessage message) {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) { safeSend(message); return; }
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) { sendInBackground(message); return; }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override public void afterCommit() { safeSend(message); }
+            @Override public void afterCommit() { sendInBackground(message); }
         });
+    }
+
+    private void sendInBackground(MailMessage message) {
+        try { mailExecutor.execute(() -> safeSend(message)); }
+        catch (RejectedExecutionException exception) {
+            LOGGER.error("Notification non planifiée pour {} (sujet {}) : exécuteur indisponible",
+                    message.to(), message.subject());
+        }
     }
 
     private void safeSend(MailMessage message) {

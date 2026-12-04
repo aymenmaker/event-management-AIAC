@@ -4,7 +4,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import ma.aiac.eventmanagement.common.api.ApiErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.query.SemanticException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -114,6 +119,40 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Unknown {@code sort} properties sent by a client surface as a Spring Data
+     * {@link PropertyReferenceException} (derived queries) or a Hibernate
+     * {@link SemanticException} wrapped in {@link InvalidDataAccessApiUsageException}
+     * (JPQL queries). Both are client errors, not server failures.
+     */
+    @ExceptionHandler({PropertyReferenceException.class, InvalidDataAccessApiUsageException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidQueryInput(
+            RuntimeException exception,
+            HttpServletRequest request
+    ) {
+        if (!isInvalidQueryPath(exception)) {
+            return handleUnexpected(exception, request);
+        }
+        return error(
+                HttpStatus.BAD_REQUEST,
+                "MALFORMED_REQUEST",
+                "La requête est invalide ou contient une valeur non autorisée",
+                request
+        );
+    }
+
+    /**
+     * Method-security denials ({@code @PreAuthorize}) are raised inside the controller
+     * layer, so they reach this advice instead of the security filter chain.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            AccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+        return error(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Accès refusé", request);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrity(
             DataIntegrityViolationException exception,
@@ -133,6 +172,19 @@ public class GlobalExceptionHandler {
             Exception exception,
             HttpServletRequest request
     ) {
+        // Spring MVC exceptions that already carry a 4xx status (missing path variable,
+        // method validation, not acceptable, ...) are client errors, not server failures.
+        if (exception instanceof ErrorResponse errorResponse) {
+            HttpStatus status = HttpStatus.resolve(errorResponse.getStatusCode().value());
+            if (status != null && status.is4xxClientError()) {
+                return error(
+                        status,
+                        "MALFORMED_REQUEST",
+                        "La requête est invalide ou contient une valeur non autorisée",
+                        request
+                );
+            }
+        }
         LOGGER.error("Unexpected backend error", exception);
         return error(
                 HttpStatus.INTERNAL_SERVER_ERROR,
@@ -140,6 +192,18 @@ public class GlobalExceptionHandler {
                 "Une erreur interne est survenue",
                 request
         );
+    }
+
+    private static boolean isInvalidQueryPath(Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof PropertyReferenceException || cause instanceof SemanticException) {
+                return true;
+            }
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+        return false;
     }
 
     private ResponseEntity<ApiErrorResponse> error(

@@ -5,13 +5,13 @@ import { Role } from '../models/api.models';
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
-  return auth.authenticated()
+  return auth.isAuthenticated()
     ? true
     : inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.authenticated() ? inject(Router).parseUrl(auth.dashboardUrl()) : true;
+  return auth.isAuthenticated() ? inject(Router).parseUrl(auth.dashboardUrl()) : true;
 };
 export const roleGuard: CanActivateFn = (route) => {
   const expected = route.data['role'] as Role | undefined;
@@ -20,5 +20,5 @@ export const roleGuard: CanActivateFn = (route) => {
 };
 export const landingGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return inject(Router).parseUrl(auth.authenticated() ? auth.dashboardUrl() : '/login');
+  return inject(Router).parseUrl(auth.isAuthenticated() ? auth.dashboardUrl() : '/login');
 };
